@@ -71,6 +71,7 @@ from `tools/walkdepth.py` (Depth Pro 2, on a GPU pod) and `tools/walkheight.py`.
 - **Network weights** (public/assets/): not MIT. The student network derives from a StyleGAN3 model
   and is under the NVIDIA Source Code License for StyleGAN3 (non-commercial, which it defines as
   research or evaluation only); the depth networks derive from Apple Depth Pro 2 output (research use
-  only). See [`public/assets/NOTICE.md`](public/assets/NOTICE.md).
+  only; Apple's agreement is in `public/assets/LICENSE-DepthPro2-Apple.txt`). See
+  [`public/assets/NOTICE.md`](public/assets/NOTICE.md).
 - **dgpu** (lib/dgpu) is a separate, private repository: without access to it the submodule stays
   empty and the app won't build.

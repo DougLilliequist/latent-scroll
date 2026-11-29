@@ -16,9 +16,16 @@ used non-commercially, which that licence defines as for research or evaluation 
 
 ## Depth Pro 2 (Apple)
 
-The depth networks were trained on depth estimated by Apple's Depth Pro 2, whose weights are
-released for research use only. Apple's terms apply to anything derived from its output; nothing
-here grants rights beyond them.
+Apple Machine Learning Research Model is licensed under the Apple Machine Learning Research Model
+License Agreement. A complete copy is in [`LICENSE-DepthPro2-Apple.txt`](LICENSE-DepthPro2-Apple.txt).
+
+The depth networks are not Apple's model, nor a modification, retraining or fine-tuning of it. They
+are small separate networks (the architecture of `training/student.py`, one output channel, 256 px)
+trained from scratch on height maps that Apple Depth Pro 2 (H+ model, video mode) produced for the
+rendered loop: inverse depth, everything beyond 1 m mapped to height 0, scaled to 0..1 over the whole
+loop and stored as 8-bit video (`tools/walkdepth.py`, `tools/walkheight.py`,
+`training/distill_depth.py`). They are labelled here as derived from Depth Pro 2 output, and are
+shared on the same research-only basis as that model.
 
 ## Use
 
