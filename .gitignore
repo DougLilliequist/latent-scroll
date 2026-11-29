@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+__pycache__/
+
+# the rendered loop as video (94 / 116 MB): local only, see README
+public/assets/walk*/

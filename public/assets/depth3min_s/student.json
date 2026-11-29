@@ -1,0 +1,254 @@
+{
+ "config": "depth",
+ "K": 160,
+ "style": 192,
+ "base": 8,
+ "channels": [
+  96,
+  96,
+  64,
+  48,
+  32,
+  16
+ ],
+ "norm": true,
+ "out": 1,
+ "size": 256,
+ "loopSeconds": 180.0,
+ "frames": 4320,
+ "dtype": "float16",
+ "halves": 545393,
+ "tensors": {
+  "const": {
+   "offset": 0,
+   "shape": [
+    1,
+    96,
+    8,
+    8
+   ]
+  },
+  "mlp.0.weight": {
+   "offset": 6144,
+   "shape": [
+    192,
+    320
+   ]
+  },
+  "mlp.0.bias": {
+   "offset": 67584,
+   "shape": [
+    192
+   ]
+  },
+  "mlp.2.weight": {
+   "offset": 67776,
+   "shape": [
+    192,
+    192
+   ]
+  },
+  "mlp.2.bias": {
+   "offset": 104640,
+   "shape": [
+    192
+   ]
+  },
+  "mlp.4.weight": {
+   "offset": 104832,
+   "shape": [
+    192,
+    192
+   ]
+  },
+  "mlp.4.bias": {
+   "offset": 141696,
+   "shape": [
+    192
+   ]
+  },
+  "layers.0.conv.weight": {
+   "offset": 141888,
+   "shape": [
+    96,
+    96,
+    3,
+    3
+   ]
+  },
+  "layers.0.conv.bias": {
+   "offset": 224832,
+   "shape": [
+    96
+   ]
+  },
+  "layers.0.affine.weight": {
+   "offset": 224928,
+   "shape": [
+    192,
+    192
+   ]
+  },
+  "layers.0.affine.bias": {
+   "offset": 261792,
+   "shape": [
+    192
+   ]
+  },
+  "layers.1.conv.weight": {
+   "offset": 261984,
+   "shape": [
+    96,
+    96,
+    3,
+    3
+   ]
+  },
+  "layers.1.conv.bias": {
+   "offset": 344928,
+   "shape": [
+    96
+   ]
+  },
+  "layers.1.affine.weight": {
+   "offset": 345024,
+   "shape": [
+    192,
+    192
+   ]
+  },
+  "layers.1.affine.bias": {
+   "offset": 381888,
+   "shape": [
+    192
+   ]
+  },
+  "layers.2.conv.weight": {
+   "offset": 382080,
+   "shape": [
+    64,
+    96,
+    3,
+    3
+   ]
+  },
+  "layers.2.conv.bias": {
+   "offset": 437376,
+   "shape": [
+    64
+   ]
+  },
+  "layers.2.affine.weight": {
+   "offset": 437440,
+   "shape": [
+    128,
+    192
+   ]
+  },
+  "layers.2.affine.bias": {
+   "offset": 462016,
+   "shape": [
+    128
+   ]
+  },
+  "layers.3.conv.weight": {
+   "offset": 462144,
+   "shape": [
+    48,
+    64,
+    3,
+    3
+   ]
+  },
+  "layers.3.conv.bias": {
+   "offset": 489792,
+   "shape": [
+    48
+   ]
+  },
+  "layers.3.affine.weight": {
+   "offset": 489840,
+   "shape": [
+    96,
+    192
+   ]
+  },
+  "layers.3.affine.bias": {
+   "offset": 508272,
+   "shape": [
+    96
+   ]
+  },
+  "layers.4.conv.weight": {
+   "offset": 508368,
+   "shape": [
+    32,
+    48,
+    3,
+    3
+   ]
+  },
+  "layers.4.conv.bias": {
+   "offset": 522192,
+   "shape": [
+    32
+   ]
+  },
+  "layers.4.affine.weight": {
+   "offset": 522224,
+   "shape": [
+    64,
+    192
+   ]
+  },
+  "layers.4.affine.bias": {
+   "offset": 534512,
+   "shape": [
+    64
+   ]
+  },
+  "layers.5.conv.weight": {
+   "offset": 534576,
+   "shape": [
+    16,
+    32,
+    3,
+    3
+   ]
+  },
+  "layers.5.conv.bias": {
+   "offset": 539184,
+   "shape": [
+    16
+   ]
+  },
+  "layers.5.affine.weight": {
+   "offset": 539200,
+   "shape": [
+    32,
+    192
+   ]
+  },
+  "layers.5.affine.bias": {
+   "offset": 545344,
+   "shape": [
+    32
+   ]
+  },
+  "to_rgb.weight": {
+   "offset": 545376,
+   "shape": [
+    1,
+    16,
+    1,
+    1
+   ]
+  },
+  "to_rgb.bias": {
+   "offset": 545392,
+   "shape": [
+    1
+   ]
+  }
+ }
+}
