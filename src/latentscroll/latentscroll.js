@@ -338,7 +338,7 @@ export class LatentScroll {
     buildGui() {
         const p = this.params;
         const gui = (this.gui = new GUI({ title: 'latent scroll' }));
-        gui.add(p, 'student', { label: 'student network' }).on('change', () => {
+        const studentRow = gui.add(p, 'student', { label: 'student network' }).on('change', () => {
             if (p.student) {
                 this.ensureStudent();
                 if (p.depthNet) this.ensureDepth();
@@ -381,6 +381,9 @@ export class LatentScroll {
             pom.add(p, 'lumaLo', { min: 0, max: 1, label: 'luminance at floor' }),
             pom.add(p, 'lumaHi', { min: 0, max: 1, label: 'luminance at top' }),
         ];
+
+        // the video walk isn't deployed (too large), so a production build has no video to switch to
+        studentRow.hidden = import.meta.env.PROD;
 
         // show only what applies to the current source
         const syncRows = () => {

@@ -5,8 +5,9 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
-		"build": "vite build",
-		"preview": "vite preview"
+		"build": "vite build && rm -rf dist/assets/walk1k dist/assets/walk1k_pom",
+		"preview": "vite preview",
+		"deploy": "vercel build --prod --yes && vercel deploy --prebuilt --prod --yes"
 	},
 	"devDependencies": {
 		"vite": "^8.0.16"
@@ -16,5 +17,8 @@
 		"tweakpane": "^4.0.5",
 		"webgpu-utils": "2.1.1",
 		"wgpu-matrix": "3.4.2"
+	},
+	"engines": {
+		"node": "24.x"
 	}
 }

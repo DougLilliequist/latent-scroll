@@ -22,6 +22,10 @@ npm run dev          # http://localhost:5175
 
 Needs a browser with WebGPU. Scroll to walk, move the pointer to tilt the view.
 
+Live: <https://latent-scroll.vercel.app>. `npm run deploy` builds locally and uploads the result to
+Vercel (the private dgpu submodule means Vercel can't build from the repo itself). The video walk isn't
+deployed, so the live site only has the network.
+
 ### URL options
 
 Any key of `src/latentscroll/params.js`, e.g. `?drift=1&pomDepth=0.1`, plus:
