@@ -1,4 +1,4 @@
-import { Renderer, Mesh, Shader, FullscreenTriangle, UniformBuffer, GUI } from 'dgpu';
+import { Renderer, Mesh, Shader, FullscreenTriangle, UniformBuffer } from 'dgpu';
 import videoShader from './video.wgsl?raw';
 import { VideoWalk } from './videowalk.js';
 import { StudentWalk } from './student.js';
@@ -14,7 +14,7 @@ import { CursorHint } from './hint.js';
 // frame-accurate WebCodecs video (?student=0, assets not in the repo).
 //
 // URL: any key of params.js (?drift=1&pomDepth=0.1); ?studentNet= / ?depthStudent= / ?walk=<folder
-// under assets/>; ?gui=1 shows the GUI; ?expose=1 sets window.__latentscroll (tests).
+// under assets/>; ?expose=1 sets window.__latentscroll (tests).
 
 const ASSETS = `${import.meta.env.BASE_URL}assets`;
 
@@ -66,7 +66,6 @@ export class LatentScroll {
         this.bindPointer();
         // a SCROLL hint follows the pointer; it steps aside while the walk is being scrolled
         this.hint = new CursorHint('Scroll');
-        if (this.query.get('gui') === '1') this.buildGui();
         if (this.query.get('expose') === '1') window.__latentscroll = this;
         this.renderer.add(this.update);
     }
@@ -338,77 +337,12 @@ export class LatentScroll {
         this.eye[1] += (target[1] - this.eye[1]) * k;
     }
 
-    // ---------------------------------------------------------------- gui
-
-    buildGui() {
-        const p = this.params;
-        const gui = (this.gui = new GUI({ title: 'latent scroll' }));
-        const studentRow = gui.add(p, 'student', { label: 'student network' }).on('change', () => {
-            if (p.student) {
-                this.ensureStudent();
-                if (p.depthNet) this.ensureDepth();
-            } else this.ensureVideo();
-            syncRows();
-        });
-        const everyRow = gui.add(p, 'studentEvery', {
-            options: { 'every frame': 1, 'every 2nd frame': 2, 'every 3rd frame': 3 },
-            label: 'network runs',
-        });
-        gui.add(p, 'drift', { min: -4, max: 4, label: 'walk speed (x)' });
-        gui.add(p, 'scrollPush', { min: 0, max: 30, label: 'scroll push (s / 1000 px)' });
-        gui.add(p, 'scrollGlide', { min: 0.05, max: 3, label: 'scroll glide (s)' });
-
-        const faces = gui.folder('faces');
-        faces.add(p, 'theta0', { min: 0, max: 1, label: 'start face' });
-        const blendRow = faces.add(p, 'blend', { label: 'crossfade frames' });
-        faces.add(p, 'size', { min: 0.2, max: 1, label: 'image size' });
-
-        const pom = gui.folder('depth (POM)');
-        pom.add(p, 'pom', { label: 'on' });
-        pom.add(p, 'pomDepth', { min: 0, max: 0.3, label: 'depth' });
-        pom.add(p, 'pomSteps', { min: 4, max: 128, step: 1, label: 'march steps' });
-        pom.add(p, 'pomEyeDist', { min: 0.3, max: 4, label: 'eye height' });
-        pom.add(p, 'pomFollow', { min: 0, max: 1.5, label: 'follow pointer' });
-        pom.add(p, 'pomSway', { min: 0, max: 0.6, label: 'sway' });
-        const fadeRows = [
-            pom.add(p, 'fade', { label: 'fade by height' }),
-            pom.add(p, 'fadeLo', { min: 0, max: 1, label: 'black at height' }),
-            pom.add(p, 'fadeHi', { min: 0, max: 1, label: 'full at height' }),
-        ];
-        const depthNetRow = pom.add(p, 'depthNet', { label: 'depth network (off: luminance)' }).on('change', () => {
-            if (p.depthNet) {
-                this.ensureDepth();
-                if (this.studentSched) this.studentSched.newest = -1; // refill both slots
-            }
-            syncRows();
-        });
-        const lumaRows = [
-            pom.add(p, 'lumaLo', { min: 0, max: 1, label: 'luminance at floor' }),
-            pom.add(p, 'lumaHi', { min: 0, max: 1, label: 'luminance at top' }),
-        ];
-
-        // the video walk isn't deployed (too large), so a production build has no video to switch to
-        studentRow.hidden = import.meta.env.PROD;
-
-        // show only what applies to the current source
-        const syncRows = () => {
-            everyRow.hidden = !p.student;
-            blendRow.hidden = p.student;
-            depthNetRow.hidden = !p.student;
-            // Depth Pro heights (the video's, or the depth net's) fade; the luminance height has its own range
-            for (const row of fadeRows) row.hidden = p.student && !p.depthNet;
-            for (const row of lumaRows) row.hidden = !p.student || p.depthNet;
-        };
-        syncRows();
-    }
-
     handleResize() {}
 
     destroy() {
         this.disposed = true;
         this.removePointer?.();
         this.hint?.destroy();
-        this.gui?.dispose();
         this.video?.destroy();
         this.student?.destroy();
         this.depth?.destroy();

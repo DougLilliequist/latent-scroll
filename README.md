@@ -36,7 +36,6 @@ Any key of `src/latentscroll/params.js`, e.g. `?drift=1&pomDepth=0.1`, plus:
 | `?depthNet=0` | height from the image's luminance instead of the depth network |
 | `?depthStudent=depth3min_s` / `_m` / `_l` | depth network size: 1 / 2 / 4 MB, 1.9 / 3.0 / 4.6 ms a run on an M1 Pro (default `_l`) |
 | `?studentEvery=1` | run the network every frame instead of every 2nd (about 50 fps walking on an M1 Pro) |
-| `?gui=1` | show the GUI (hidden by default) |
 | `?expose=1` | `window.__latentscroll`, for tests |
 
 ## How it works
