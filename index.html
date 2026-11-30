@@ -31,13 +31,15 @@
 				color: #fff;
 				pointer-events: none;
 				user-select: none;
+				opacity: 0;
 				transition: opacity 400ms linear;
 			}
-			/* after the first scroll it fades, then leaves the page */
-			.scroll-hint[data-off] {
-				opacity: 0;
+			/* shown after the portrait's fade-in, its letters arrive one by one; after the first scroll it
+			   fades as a whole, then leaves the page */
+			.scroll-hint[data-on] {
+				opacity: 1;
+				transition: none;
 			}
-			/* its letters arrive one by one */
 			.scroll-hint .c {
 				animation: scroll-hint-char 1ms steps(1) var(--d) backwards;
 			}

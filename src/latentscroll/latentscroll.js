@@ -69,7 +69,9 @@ export class LatentScroll {
         this.eye = [0.5, 0.5];
         this.time = 0;
         this.bindPointer();
-        // a SCROLL hint below the portrait until the first scroll, then it is gone for good
+        // the intro: the portrait fades in once its data is ready (introStart, in this.time), then a
+        // SCROLL hint shows below it until the first scroll, after which it is gone for good
+        this.introStart = null;
         this.hint = new ScrollHint('Scroll', { size: this.params.size });
         if (this.query.get('expose') === '1') window.__latentscroll = this;
         this.renderer.add(this.update);
@@ -257,6 +259,7 @@ export class LatentScroll {
             fadeHi: p.fadeHi,
             lumaLo: p.lumaLo,
             lumaHi: p.lumaHi,
+            reveal: this.intro(),
         };
 
         if (p.student && this.studentQuad) {
@@ -291,6 +294,22 @@ export class LatentScroll {
             this.renderer.render({ scene: this.videoQuad });
         }
     };
+
+    // 0..1 fade-in of the portrait, from the first frame its data is ready; the hint follows it
+    intro() {
+        const p = this.params;
+        if (this.introStart === null) {
+            const ready = p.student
+                ? this.studentQuad && (!p.depthNet || this.depthQuad)
+                : this.videoQuad && this.video?.ready;
+            if (!ready) return 0;
+            this.introStart = this.time;
+        }
+        const t = this.time - this.introStart;
+        if (t >= p.introFade + p.introHint) this.hint.show();
+        const x = Math.min(1, t / Math.max(p.introFade, 1e-3));
+        return x * x * (3 - 2 * x);
+    }
 
     // Run the student when it's due and return the display's slot weights. Every frame: one slot,
     // recomputed whenever the walk moved. Every Nth frame: the net is aimed where the walk will be

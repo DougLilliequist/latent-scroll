@@ -20,6 +20,10 @@ export const defaults = {
     blend: true, // video: crossfade neighbouring frames
     size: 0.55, // image side as a share of the window's shorter side
 
+    // intro: the portrait fades in from black once its networks are loaded, then the SCROLL hint shows
+    introFade: 1.6, // seconds of the fade-in
+    introHint: 0.4, // seconds after the fade-in before the hint
+
     // depth (POM): the image as a heightfield, raymarched from an eye above it
     pom: true,
     pomDepth: 0.16, // relief depth in image widths

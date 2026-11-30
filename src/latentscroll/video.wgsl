@@ -37,6 +37,7 @@ struct Uniforms {
     hsrc: f32,       // height source: 0 none, 1 the stream's height half, 2 luminance, 3 depth net (tLuma)
     lumaLo: f32,     // luminance at height 0
     lumaHi: f32,     // luminance at height 1
+    reveal: f32,     // 0..1: the intro fade from black
 }
 
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
@@ -144,5 +145,5 @@ fn fs(in: VertexOutput) -> @location(0) vec4f {
     if (uniforms.fade > 0.5 && uniforms.hsrc > 0.5 && (uniforms.hsrc < 1.5 || uniforms.hsrc > 2.5)) {
         c *= smoothstep(uniforms.fadeLo, uniforms.fadeHi, heightAt(st));
     }
-    return vec4f(c, 1.0);
+    return vec4f(c * uniforms.reveal, 1.0);
 }
