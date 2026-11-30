@@ -18,37 +18,43 @@
 				margin: 0;
 				background: #000;
 			}
-			/* the SCROLL hint that follows the pointer (src/latentscroll/hint.js) */
-			.cursor-hint {
+			/* the SCROLL hint below the portrait (src/latentscroll/hint.js): the portrait is a centred square
+			   of side min(width, height) * --portrait-size */
+			.scroll-hint {
 				position: fixed;
-				top: 0;
-				left: 0;
+				left: 50%;
+				top: calc(50% + min(100vw, 100vh) * var(--portrait-size, 0.55) / 2 + 24px);
+				translate: -50% 0;
 				z-index: 7;
-				margin: 14px 0 0 14px;
 				font: 11px/1 'Geist Mono', ui-monospace, Menlo, Consolas, monospace;
 				text-transform: uppercase;
 				color: #fff;
 				pointer-events: none;
 				user-select: none;
+				transition: opacity 400ms linear;
+			}
+			/* after the first scroll it fades, then leaves the page */
+			.scroll-hint[data-off] {
 				opacity: 0;
-				transition: opacity 120ms linear;
 			}
-			/* shown, its letters arrive one by one; hidden, it fades as a whole */
-			.cursor-hint[data-on] {
-				opacity: 1;
-				transition: none;
+			/* its letters arrive one by one */
+			.scroll-hint .c {
+				animation: scroll-hint-char 1ms steps(1) var(--d) backwards;
 			}
-			.cursor-hint .c {
-				animation: cursor-hint-char 1ms steps(1) var(--d) backwards;
-			}
-			@keyframes cursor-hint-char {
+			@keyframes scroll-hint-char {
 				from {
 					visibility: hidden;
 				}
 			}
+			/* the walk is driven by the wheel: no hint without a hovering pointer */
+			@media (hover: none) {
+				.scroll-hint {
+					display: none;
+				}
+			}
 			@media (prefers-reduced-motion: reduce) {
-				.cursor-hint,
-				.cursor-hint .c {
+				.scroll-hint,
+				.scroll-hint .c {
 					transition: none;
 					animation: none;
 				}

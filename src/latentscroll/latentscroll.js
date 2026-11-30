@@ -3,7 +3,7 @@ import videoShader from './video.wgsl?raw';
 import { VideoWalk } from './videowalk.js';
 import { StudentWalk } from './student.js';
 import { defaults } from './params.js';
-import { CursorHint } from './hint.js';
+import { ScrollHint } from './hint.js';
 
 // Latent scroll: a walk around one closed StyleGAN latent loop (a seamless 3-minute Perlin circle),
 // driven by the scroll wheel, shown as a heightfield raymarched (parallax occlusion mapping) from an
@@ -60,12 +60,17 @@ export class LatentScroll {
         this.walkTotal = 0; // unwrapped, for the student's crossfade
         this.thetaPhase = 0;
         this.scrollVel = 0;
+        // the idle walk keeps the direction of the last scroll (+1 forward, -1 back), eased so a
+        // reversal turns the walk around instead of snapping it
+        this.driftDir = 1;
+        this.driftNow = 1;
+        this.walkSpeed = 0;
         this.hover = [0, 0]; // pointer over the image, -1..1 from its centre (y down)
         this.eye = [0.5, 0.5];
         this.time = 0;
         this.bindPointer();
-        // a SCROLL hint follows the pointer; it steps aside while the walk is being scrolled
-        this.hint = new CursorHint('Scroll');
+        // a SCROLL hint below the portrait until the first scroll, then it is gone for good
+        this.hint = new ScrollHint('Scroll', { size: this.params.size });
         if (this.query.get('expose') === '1') window.__latentscroll = this;
         this.renderer.add(this.update);
     }
@@ -209,6 +214,10 @@ export class LatentScroll {
             const p = this.params;
             const kick = (delta * p.scrollPush) / 1000 / Math.max(p.scrollGlide, 0.01);
             this.scrollVel = Math.max(-60, Math.min(60, this.scrollVel + kick));
+            if (delta !== 0) {
+                this.driftDir = Math.sign(delta);
+                this.hint.remove(); // they've found it: the hint has done its job
+            }
         };
         addEventListener('pointermove', move);
         this.canvas.addEventListener('wheel', wheel, { passive: false });
@@ -226,14 +235,15 @@ export class LatentScroll {
         const dt = Math.min(deltaTime, 1 / 20);
         this.time += dt;
         // scroll momentum glides back to the base walk speed
-        this.scrollVel *= Math.exp(-dt / Math.max(p.scrollGlide, 0.01));
+        const glide = Math.exp(-dt / Math.max(p.scrollGlide, 0.01));
+        this.scrollVel *= glide;
+        this.driftNow = this.driftDir + (this.driftNow - this.driftDir) * glide;
+        this.walkSpeed = p.drift * this.driftNow + this.scrollVel;
         // the walk runs in seconds of footage: drift is a playback rate (1 = real time)
         const loop = this.loopSeconds();
-        this.walkSeconds = (((this.walkSeconds + (p.drift + this.scrollVel) * dt) % loop) + loop) % loop;
-        this.walkTotal += (p.drift + this.scrollVel) * dt;
+        this.walkSeconds = (((this.walkSeconds + this.walkSpeed * dt) % loop) + loop) % loop;
+        this.walkTotal += this.walkSpeed * dt;
         this.thetaPhase = this.walkSeconds / loop;
-        // hidden from the first scroll until the momentum has nearly faded, then it reveals again
-        this.hint.set(Math.abs(this.scrollVel) < 0.3);
 
         const common = {
             resolution: [this.canvas.width, this.canvas.height],
@@ -310,7 +320,7 @@ export class LatentScroll {
             return [1, 0, 0];
         }
         if (sw.newest < 0) run(0, now);
-        else if (sw.frame % every === 0) run(1 - sw.newest, now + (p.drift + this.scrollVel) * every * dt);
+        else if (sw.frame % every === 0) run(1 - sw.newest, now + this.walkSpeed * every * dt);
         sw.frame++;
         const n = sw.newest;
         const o = 1 - n;
