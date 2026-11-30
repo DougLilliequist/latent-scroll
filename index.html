@@ -4,6 +4,9 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>latent scroll</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap" rel="stylesheet" />
 		<style>
 			html,
 			body,
@@ -14,6 +17,41 @@
 				height: 100%;
 				margin: 0;
 				background: #000;
+			}
+			/* the SCROLL hint that follows the pointer (src/latentscroll/hint.js) */
+			.cursor-hint {
+				position: fixed;
+				top: 0;
+				left: 0;
+				z-index: 7;
+				margin: 14px 0 0 14px;
+				font: 11px/1 'Geist Mono', ui-monospace, Menlo, Consolas, monospace;
+				text-transform: uppercase;
+				color: rgba(255, 255, 255, 0.6);
+				pointer-events: none;
+				user-select: none;
+				opacity: 0;
+				transition: opacity 120ms linear;
+			}
+			/* shown, its letters arrive one by one; hidden, it fades as a whole */
+			.cursor-hint[data-on] {
+				opacity: 1;
+				transition: none;
+			}
+			.cursor-hint .c {
+				animation: cursor-hint-char 1ms steps(1) var(--d) backwards;
+			}
+			@keyframes cursor-hint-char {
+				from {
+					visibility: hidden;
+				}
+			}
+			@media (prefers-reduced-motion: reduce) {
+				.cursor-hint,
+				.cursor-hint .c {
+					transition: none;
+					animation: none;
+				}
 			}
 			#nogpu {
 				position: fixed;

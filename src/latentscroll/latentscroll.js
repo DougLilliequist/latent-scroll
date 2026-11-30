@@ -3,6 +3,7 @@ import videoShader from './video.wgsl?raw';
 import { VideoWalk } from './videowalk.js';
 import { StudentWalk } from './student.js';
 import { defaults } from './params.js';
+import { CursorHint } from './hint.js';
 
 // Latent scroll: a walk around one closed StyleGAN latent loop (a seamless 3-minute Perlin circle),
 // driven by the scroll wheel, shown as a heightfield raymarched (parallax occlusion mapping) from an
@@ -13,7 +14,7 @@ import { defaults } from './params.js';
 // frame-accurate WebCodecs video (?student=0, assets not in the repo).
 //
 // URL: any key of params.js (?drift=1&pomDepth=0.1); ?studentNet= / ?depthStudent= / ?walk=<folder
-// under assets/>; ?gui=0 hides the GUI; ?expose=1 sets window.__latentscroll (tests).
+// under assets/>; ?gui=1 shows the GUI; ?expose=1 sets window.__latentscroll (tests).
 
 const ASSETS = `${import.meta.env.BASE_URL}assets`;
 
@@ -63,7 +64,9 @@ export class LatentScroll {
         this.eye = [0.5, 0.5];
         this.time = 0;
         this.bindPointer();
-        if (this.query.get('gui') !== '0') this.buildGui();
+        // a SCROLL hint follows the pointer; it steps aside while the walk is being scrolled
+        this.hint = new CursorHint('Scroll');
+        if (this.query.get('gui') === '1') this.buildGui();
         if (this.query.get('expose') === '1') window.__latentscroll = this;
         this.renderer.add(this.update);
     }
@@ -230,6 +233,8 @@ export class LatentScroll {
         this.walkSeconds = (((this.walkSeconds + (p.drift + this.scrollVel) * dt) % loop) + loop) % loop;
         this.walkTotal += (p.drift + this.scrollVel) * dt;
         this.thetaPhase = this.walkSeconds / loop;
+        // hidden from the first scroll until the momentum has nearly faded, then it reveals again
+        this.hint.set(Math.abs(this.scrollVel) < 0.3);
 
         const common = {
             resolution: [this.canvas.width, this.canvas.height],
@@ -402,6 +407,7 @@ export class LatentScroll {
     destroy() {
         this.disposed = true;
         this.removePointer?.();
+        this.hint?.destroy();
         this.gui?.dispose();
         this.video?.destroy();
         this.student?.destroy();
